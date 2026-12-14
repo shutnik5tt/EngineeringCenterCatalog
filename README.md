@@ -7,7 +7,7 @@
 
 - Windows;
 - Visual Studio с компонентами "ASP.NET и веб-разработка" и "Хранение и обработка данных" (в нём есть LocalDB);
-- net10.0.
+- Visual Studio 2026 или .NET 10 SDK.
 
 
 ## Запуск
