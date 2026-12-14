@@ -1,0 +1,77 @@
+@using EngineeringCenterCatalog.Services
+@model ImportReport
+
+<div class="table-responsive panel p-0">
+    <table class="table table-sm align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Строка</th>
+                <th>Статус</th>
+                <th>Название</th>
+                <th>Инв. №</th>
+                <th>Издание</th>
+                <th>Экземпляр</th>
+                <th>Ошибки</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                var rowClass = "";
+                if (row.Action == ImportAction.Error) rowClass = "table-danger";
+                else if (row.Action == ImportAction.Add) rowClass = "table-success";
+                else if (row.Action == ImportAction.Update) rowClass = "table-warning";
+
+                <tr class="@rowClass">
+                    <td>@row.RowNumber</td>
+                    <td class="text-nowrap">
+                        @if (row.Action == ImportAction.Error)
+                        {
+                            <span class="badge text-bg-danger">Пропущена (ошибка)</span>
+                        }
+                        else if (row.Action == ImportAction.Add)
+                        {
+                            <span class="badge text-bg-success">@(Model.Saved ? "Добавлено" : "Будет добавлено")</span>
+                        }
+                        else if (row.Action == ImportAction.Update && row.UpdateSkipped)
+                        {
+                            <span class="badge text-bg-secondary">Не обновлено</span>
+                        }
+                        else if (row.Action == ImportAction.Update)
+                        {
+                            <span class="badge text-bg-warning">@(Model.Saved ? "Обновлено" : "Нужно подтверждение")</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-secondary">Без изменений</span>
+                        }
+                    </td>
+                    <td>
+                        @row.Title
+                        <div class="small text-muted">@row.SourceKey</div>
+                    </td>
+                    <td>@row.InventoryNumber</td>
+                    @if (row.Action == ImportAction.Error)
+                    {
+                        <td>—</td>
+                        <td>—</td>
+                        <td>
+                            <ul class="mb-0 ps-3">
+                                @foreach (var error in row.Errors)
+                                {
+                                    <li>@error</li>
+                                }
+                            </ul>
+                        </td>
+                    }
+                    else
+                    {
+                        <td>@row.PublicationText</td>
+                        <td>@row.CopyText</td>
+                        <td></td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

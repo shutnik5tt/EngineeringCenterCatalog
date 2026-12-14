@@ -1,0 +1,176 @@
+@page "{id:int}"
+@model EngineeringCenterCatalog.Pages.Catalog.DetailsModel
+@{
+    ViewData["Title"] = Model.Publication.Title;
+    var permanentUrl = Url.PageLink("/Catalog/Details", null, new { id = Model.Publication.Id });
+    var bibliography = string.IsNullOrWhiteSpace(Model.Publication.Bibliography)
+        ? EngineeringCenterCatalog.Services.BibliographyBuilder.Build(Model.Publication)
+        : Model.Publication.Bibliography;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="/Catalog/Index">Каталог</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Карточка записи</li>
+    </ol>
+</nav>
+
+<div class="mb-3">
+    <span class="badge text-bg-primary">@Model.Publication.DocumentType?.Name</span>
+    @if (Model.Publication.Topic != null)
+    {
+        <span class="badge text-bg-light border">@Model.Publication.Topic.Name</span>
+    }
+    @if (Model.Publication.Year != null)
+    {
+        <span class="badge text-bg-light border">@Model.Publication.Year</span>
+    }
+</div>
+
+<h1 class="page-title">@Model.Publication.Title</h1>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="panel mb-4">
+            <dl class="row mb-0">
+                @if (!string.IsNullOrEmpty(Model.Publication.Authors))
+                {
+                    <dt class="col-sm-4">Авторы</dt>
+                    <dd class="col-sm-8">@Model.Publication.Authors</dd>
+                }
+                @if (!string.IsNullOrEmpty(Model.Publication.Publisher))
+                {
+                    <dt class="col-sm-4">Издатель или журнал</dt>
+                    <dd class="col-sm-8">@Model.Publication.Publisher</dd>
+                }
+                @if (!string.IsNullOrEmpty(Model.Publication.ISBN))
+                {
+                    <dt class="col-sm-4">ISBN</dt>
+                    <dd class="col-sm-8">@Model.Publication.ISBN</dd>
+                }
+                @if (!string.IsNullOrEmpty(Model.Publication.DOI))
+                {
+                    <dt class="col-sm-4">DOI</dt>
+                    <dd class="col-sm-8">@Model.Publication.DOI</dd>
+                }
+                @if (!string.IsNullOrEmpty(Model.Publication.Keywords))
+                {
+                    <dt class="col-sm-4">Ключевые слова</dt>
+                    <dd class="col-sm-8">@Model.Publication.Keywords</dd>
+                }
+                @if (!string.IsNullOrEmpty(Model.Publication.Annotation))
+                {
+                    <dt class="col-sm-4">Аннотация</dt>
+                    <dd class="col-sm-8">@Model.Publication.Annotation</dd>
+                }
+            </dl>
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                @if (!string.IsNullOrEmpty(Model.Publication.OfficialUrl))
+                {
+                    <a href="@Model.Publication.OfficialUrl" target="_blank" rel="noopener noreferrer" class="btn btn-accent">Открыть официальный источник</a>
+                }
+                @if (Model.Publication.HasPdf)
+                {
+                    if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-page="/Catalog/Download" asp-route-id="@Model.Publication.Id" class="btn btn-primary">Скачать PDF</a>
+                    }
+                    else
+                    {
+                        <a asp-page="/Account/Login" asp-route-returnUrl="@Url.Page("/Catalog/Details", new { id = Model.Publication.Id })" class="btn btn-outline-primary">Войдите, чтобы скачать PDF</a>
+                    }
+                }
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form method="post" asp-page-handler="Favorite" asp-route-id="@Model.Publication.Id">
+                        <button type="submit" class="btn @(Model.IsFavorite ? "btn-outline-danger" : "btn-outline-secondary")">
+                            @(Model.IsFavorite ? "Убрать из избранного" : "В избранное")
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-page="/Account/Login" asp-route-returnUrl="@Url.Page("/Catalog/Details", new { id = Model.Publication.Id })" class="btn btn-outline-secondary">В избранное (нужен вход)</a>
+                }
+            </div>
+        </div>
+
+        <div class="panel mb-4">
+            <h2 class="h5">Библиографическое описание</h2>
+            <div class="bibliography-box mb-3">@bibliography</div>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-copy="@bibliography">Копировать описание</button>
+        </div>
+
+        <div class="panel">
+            <h2 class="h5">Постоянная ссылка на запись</h2>
+            <div class="input-group">
+                <input type="text" class="form-control" value="@permanentUrl" readonly aria-label="Постоянная ссылка" />
+                <button type="button" class="btn btn-outline-primary" data-copy="@permanentUrl">Копировать ссылку</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="panel">
+            <h2 class="h5">Наличие и место хранения</h2>
+
+            @if (!Model.VisibleCopies.Any())
+            {
+                <div class="alert alert-secondary mb-0">
+                    Физических экземпляров нет. Сведения о размещении отсутствуют.
+                </div>
+            }
+            else
+            {
+                <div class="list-group">
+                    @foreach (var copy in Model.VisibleCopies)
+                    {
+                        var isPublicLocation = Model.IsLocationPublic(copy);
+                        var isSelected = Model.SelectedCopy?.Id == copy.Id;
+                        <div class="list-group-item copy-item @(isSelected ? "copy-selected" : "")">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div>
+                                    <strong>Инв. № @copy.InventoryNumber</strong>
+                                    <div class="small text-muted">
+                                        @if (isPublicLocation)
+                                        {
+                                            @(copy.Shelf?.LocationText)
+                                        }
+                                        else if (copy.Shelf == null)
+                                        {
+                                            @:Место хранения не указано
+                                        }
+                                        else
+                                        {
+                                            @:Место хранения не раскрывается
+                                        }
+                                    </div>
+                                </div>
+                                <span class="badge @copy.Status.ToBadgeClass()">@copy.Status.ToText()</span>
+                            </div>
+                            @if (isPublicLocation)
+                            {
+                                <a asp-page="./Details" asp-route-id="@Model.Publication.Id" asp-route-copyId="@copy.Id" asp-fragment="map" class="btn btn-sm btn-outline-primary mt-2">Показать на схеме</a>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (Model.Map != null && Model.SelectedCopy != null)
+{
+    var selectedShelf = Model.SelectedCopy.Shelf;
+    <div class="panel mt-4" id="map">
+        <h2 class="h5">Схема: @Model.Map.Room.Name</h2>
+        <p class="text-muted">
+            Выделен стеллаж @(selectedShelf?.Rack?.Number), полка @(selectedShelf?.Number)
+            (инв. № @Model.SelectedCopy.InventoryNumber).
+        </p>
+        <partial name="_RoomMap" model="Model.Map" />
+        <a asp-page="/Map" asp-route-roomId="@Model.Map.Room.Id" asp-route-rackId="@Model.Map.HighlightRackId" class="btn btn-link px-0 mt-2">Открыть общую схему помещения</a>
+    </div>
+}

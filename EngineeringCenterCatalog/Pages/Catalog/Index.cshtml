@@ -1,0 +1,56 @@
+@page
+@model EngineeringCenterCatalog.Pages.Catalog.IndexModel
+@{
+    ViewData["Title"] = "Каталог";
+}
+
+<h1 class="page-title">Каталог научно-технического фонда</h1>
+
+<form method="get" class="filter-panel">
+    <div class="row g-2">
+        <div class="col-12 col-lg-5">
+            <input asp-for="SearchString" class="form-control" placeholder="Название, автор, ключевые слова, ISBN, DOI" aria-label="Поиск" />
+        </div>
+        <div class="col-12 col-md-4 col-lg-3">
+            <select asp-for="DocumentTypeId" asp-items="Model.DocumentTypes" class="form-select" aria-label="Вид документа">
+                <option value="">Все виды документов</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-4 col-lg-2">
+            <select asp-for="TopicId" asp-items="Model.Topics" class="form-select" aria-label="Тематика">
+                <option value="">Все тематики</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-4 col-lg-2">
+            <select asp-for="Year" asp-items="Model.Years" class="form-select" aria-label="Год выпуска">
+                <option value="">Любой год</option>
+            </select>
+        </div>
+    </div>
+    <div class="mt-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Найти</button>
+        <a asp-page="/Catalog/Index" class="btn btn-outline-secondary">Сбросить фильтры</a>
+    </div>
+</form>
+
+@if (Model.TotalCount == 0)
+{
+    <div class="alert alert-info">
+        По вашему запросу ничего не найдено. Измените условия поиска или сбросьте фильтры.
+    </div>
+}
+else
+{
+    <p class="text-muted">Найдено записей: @Model.TotalCount</p>
+
+    <div class="row g-3 mb-4">
+        @foreach (var item in Model.Publications)
+        {
+            <div class="col-12 col-md-6 col-lg-4">
+                <partial name="_PublicationCard" model="item" />
+            </div>
+        }
+    </div>
+
+    <partial name="_Pager" model="Model.Pager" />
+}

@@ -1,0 +1,38 @@
+@model Room
+
+<div class="row g-3">
+    <div class="col-12">
+        <label asp-for="Name" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Description" class="form-label"></label>
+        <input asp-for="Description" class="form-control" />
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <div class="col-6">
+        <label asp-for="PlanWidth" class="form-label"></label>
+        <input asp-for="PlanWidth" class="form-control" />
+        <span asp-validation-for="PlanWidth" class="text-danger"></span>
+    </div>
+    <div class="col-6">
+        <label asp-for="PlanHeight" class="form-label"></label>
+        <input asp-for="PlanHeight" class="form-control" />
+        <span asp-validation-for="PlanHeight" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <div class="form-check form-switch">
+            <input asp-for="IsPublic" class="form-check-input" />
+            <label asp-for="IsPublic" class="form-check-label"></label>
+        </div>
+        <div class="form-text">Посетители увидят схему и места хранения только для согласованных помещений.</div>
+    </div>
+    <div class="col-12">
+        <div class="form-check form-switch">
+            <input asp-for="IsDemo" class="form-check-input" />
+            <label asp-for="IsDemo" class="form-check-label"></label>
+        </div>
+        <div class="form-text">На схеме будет показана пометка об учебных данных.</div>
+    </div>
+</div>

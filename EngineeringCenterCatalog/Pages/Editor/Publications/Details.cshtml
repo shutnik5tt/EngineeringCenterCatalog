@@ -1,0 +1,116 @@
+@page "{id:int}"
+@model EngineeringCenterCatalog.Pages.Editor.Publications.DetailsModel
+@{
+    ViewData["Title"] = Model.Publication.Title;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="./Index">Издания</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Карточка</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+    <div>
+        <h1 class="page-title mb-1">@Model.Publication.Title</h1>
+        @if (Model.Publication.IsArchived)
+        {
+            <span class="badge text-bg-secondary">В архиве</span>
+        }
+        else if (Model.Publication.IsPublished)
+        {
+            <span class="badge text-bg-success">Опубликована</span>
+        }
+        else
+        {
+            <span class="badge text-bg-warning">Скрыта от посетителей</span>
+        }
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-page="./Edit" asp-route-id="@Model.Publication.Id" class="btn btn-primary">Изменить</a>
+        @if (Model.Publication.IsPublished && !Model.Publication.IsArchived)
+        {
+            <a asp-page="/Catalog/Details" asp-route-id="@Model.Publication.Id" class="btn btn-outline-primary">Публичная карточка</a>
+        }
+        <form method="post" asp-page-handler="TogglePublish" asp-route-id="@Model.Publication.Id">
+            <button type="submit" class="btn btn-outline-secondary">@(Model.Publication.IsPublished ? "Снять с публикации" : "Опубликовать")</button>
+        </form>
+        <form method="post" asp-page-handler="ToggleArchive" asp-route-id="@Model.Publication.Id">
+            <button type="submit" class="btn btn-outline-danger">@(Model.Publication.IsArchived ? "Восстановить из архива" : "В архив")</button>
+        </form>
+    </div>
+</div>
+
+<div class="panel mb-4">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Вид документа</dt>
+        <dd class="col-sm-9">@Model.Publication.DocumentType?.Name</dd>
+        <dt class="col-sm-3">Тематика</dt>
+        <dd class="col-sm-9">@Model.Publication.Topic?.Name</dd>
+        <dt class="col-sm-3">Авторы</dt>
+        <dd class="col-sm-9">@Model.Publication.Authors</dd>
+        <dt class="col-sm-3">Год</dt>
+        <dd class="col-sm-9">@Model.Publication.Year</dd>
+        <dt class="col-sm-3">Издатель или журнал</dt>
+        <dd class="col-sm-9">@Model.Publication.Publisher</dd>
+        <dt class="col-sm-3">ISBN</dt>
+        <dd class="col-sm-9">@Model.Publication.ISBN</dd>
+        <dt class="col-sm-3">DOI</dt>
+        <dd class="col-sm-9">@Model.Publication.DOI</dd>
+        <dt class="col-sm-3">Ссылка</dt>
+        <dd class="col-sm-9">@Model.Publication.SourceLink</dd>
+        <dt class="col-sm-3">Ключевые слова</dt>
+        <dd class="col-sm-9">@Model.Publication.Keywords</dd>
+        <dt class="col-sm-3">PDF-файл</dt>
+        <dd class="col-sm-9">
+            @if (Model.Publication.HasPdf)
+            {
+                <a asp-page="/Catalog/Download" asp-route-id="@Model.Publication.Id">Скачать</a>
+            }
+            else
+            {
+                @:нет
+            }
+        </dd>
+        <dt class="col-sm-3">Ключ импорта</dt>
+        <dd class="col-sm-9">@Model.Publication.SourceKey</dd>
+        <dt class="col-sm-3">Описание</dt>
+        <dd class="col-sm-9">@Model.Publication.Bibliography</dd>
+        <dt class="col-sm-3">Аннотация</dt>
+        <dd class="col-sm-9">@Model.Publication.Annotation</dd>
+    </dl>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0">Экземпляры</h2>
+    <a asp-page="/Editor/Copies/Create" asp-route-publicationId="@Model.Publication.Id" class="btn btn-primary btn-sm">Добавить экземпляр</a>
+</div>
+
+@if (!Model.Publication.Copies.Any())
+{
+    <div class="alert alert-secondary">Экземпляров нет. Для посетителей будет указано, что сведения о размещении отсутствуют.</div>
+}
+else
+{
+    <div class="table-responsive panel p-0">
+        <table class="table mb-0">
+            <thead>
+                <tr><th>Инв. номер</th><th>Состояние</th><th>Место хранения</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var copy in Model.Publication.Copies.OrderBy(c => c.InventoryNumber))
+                {
+                    <tr>
+                        <td>@copy.InventoryNumber</td>
+                        <td><span class="badge @copy.Status.ToBadgeClass()">@copy.Status.ToText()</span></td>
+                        <td>@(copy.Shelf == null ? "Не указано" : copy.Shelf.LocationText)</td>
+                        <td class="text-end">
+                            <a asp-page="/Editor/Copies/Edit" asp-route-id="@copy.Id" class="btn btn-outline-primary btn-sm">Изменить / переместить</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

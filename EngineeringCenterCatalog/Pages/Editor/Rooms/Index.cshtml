@@ -1,0 +1,58 @@
+@page
+@model EngineeringCenterCatalog.Pages.Editor.Rooms.IndexModel
+@{
+    ViewData["Title"] = "Помещения";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="page-title mb-0">Помещения и стеллажи</h1>
+    <a asp-page="./Create" class="btn btn-primary">Добавить помещение</a>
+</div>
+
+@if (!Model.Items.Any())
+{
+    <div class="alert alert-info">Помещений пока нет.</div>
+}
+else
+{
+    <div class="table-responsive panel p-0">
+        <table class="table mb-0">
+            <thead>
+                <tr><th>Наименование</th><th>Стеллажей</th><th>Видимость</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var room in Model.Items)
+                {
+                    <tr>
+                        <td>
+                            <a asp-page="./Details" asp-route-id="@room.Id">@room.Name</a>
+                            @if (room.IsDemo)
+                            {
+                                <span class="badge text-bg-warning">учебные данные</span>
+                            }
+                        </td>
+                        <td>@room.Racks.Count</td>
+                        <td>
+                            @if (room.IsPublic)
+                            {
+                                <span class="badge text-bg-success">Схема открыта</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-secondary">Только для редакторов</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-page="./Details" asp-route-id="@room.Id" class="btn btn-outline-primary btn-sm">Схема</a>
+                            <a asp-page="./Edit" asp-route-id="@room.Id" class="btn btn-outline-secondary btn-sm">Изменить</a>
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@room.Id" class="d-inline"
+                                  onsubmit="return confirm('Удалить помещение «@room.Name»?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

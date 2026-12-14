@@ -1,0 +1,23 @@
+@model PagerViewModel
+
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Страницы">
+        <ul class="pagination justify-content-center flex-wrap">
+            @for (var i = 1; i <= Model.TotalPages; i++)
+            {
+                if (i == 1 || i == Model.TotalPages || Math.Abs(i - Model.PageNumber) <= 2)
+                {
+                    var values = new Dictionary<string, string>(Model.Values) { ["PageNumber"] = i.ToString() };
+                    <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                        <a class="page-link" asp-page="@Model.PageName" asp-all-route-data="@values">@i</a>
+                    </li>
+                }
+                else if (Math.Abs(i - Model.PageNumber) == 3)
+                {
+                    <li class="page-item disabled"><span class="page-link">…</span></li>
+                }
+            }
+        </ul>
+    </nav>
+}

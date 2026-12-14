@@ -1,0 +1,85 @@
+@model Publication
+@{
+    var documentTypes = (SelectList)ViewData["DocumentTypes"]!;
+    var topics = (SelectList)ViewData["Topics"]!;
+}
+
+<div class="row g-3">
+    <div class="col-12">
+        <label asp-for="Title" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Authors" class="form-label"></label>
+        <input asp-for="Authors" class="form-control" placeholder="Иванов И. И., Петров П. П." />
+        <span asp-validation-for="Authors" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DocumentTypeId" class="form-label"></label> <span class="text-danger">*</span>
+        <select asp-for="DocumentTypeId" asp-items="documentTypes" class="form-select">
+            <option value="0">— выберите —</option>
+        </select>
+        <span asp-validation-for="DocumentTypeId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="TopicId" class="form-label"></label>
+        <select asp-for="TopicId" asp-items="topics" class="form-select">
+            <option value="">— не указана —</option>
+        </select>
+        <span asp-validation-for="TopicId" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Year" class="form-label"></label>
+        <input asp-for="Year" class="form-control" />
+        <span asp-validation-for="Year" class="text-danger"></span>
+    </div>
+    <div class="col-md-8">
+        <label asp-for="Publisher" class="form-label"></label>
+        <input asp-for="Publisher" class="form-control" />
+        <span asp-validation-for="Publisher" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ISBN" class="form-label"></label>
+        <input asp-for="ISBN" class="form-control" placeholder="978-5-00000-000-0" />
+        <span asp-validation-for="ISBN" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DOI" class="form-label"></label>
+        <input asp-for="DOI" class="form-control" placeholder="10.1000/xyz123" />
+        <span asp-validation-for="DOI" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="SourceLink" class="form-label"></label>
+        <input asp-for="SourceLink" class="form-control" placeholder="https://" />
+        <span asp-validation-for="SourceLink" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Keywords" class="form-label"></label>
+        <input asp-for="Keywords" class="form-control" placeholder="через запятую" />
+        <span asp-validation-for="Keywords" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Annotation" class="form-label"></label>
+        <textarea asp-for="Annotation" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Annotation" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Bibliography" class="form-label"></label>
+        <textarea asp-for="Bibliography" class="form-control" rows="2"></textarea>
+        <div class="form-text">Если оставить пустым, описание будет сформировано автоматически.</div>
+        <span asp-validation-for="Bibliography" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="SourceKey" class="form-label"></label>
+        <input asp-for="SourceKey" class="form-control" />
+        <div class="form-text">Нужен для сопоставления записи при импорте из Excel.</div>
+        <span asp-validation-for="SourceKey" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 d-flex align-items-center">
+        <div class="form-check form-switch mt-md-3">
+            <input asp-for="IsPublished" class="form-check-input" />
+            <label asp-for="IsPublished" class="form-check-label"></label>
+        </div>
+    </div>
+</div>

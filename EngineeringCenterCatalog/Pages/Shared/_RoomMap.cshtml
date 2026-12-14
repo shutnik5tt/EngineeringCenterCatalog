@@ -1,0 +1,27 @@
+@model RoomMapViewModel
+
+<div class="map-scroll">
+    <div class="room-map">
+        <svg viewBox="0 0 @Model.Room.PlanWidth @Model.Room.PlanHeight" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схема помещения: @Model.Room.Name">
+            <rect x="0" y="0" width="@Model.Room.PlanWidth" height="@Model.Room.PlanHeight" class="room-outline"></rect>
+            @foreach (var rack in Model.Room.Racks)
+            {
+                var active = Model.HighlightRackId == rack.Id;
+                var href = Model.LinkPattern?.Replace("{id}", rack.Id.ToString());
+                <a href="@href">
+                    <g class="@(active ? "rack rack-active" : "rack")">
+                        <title>Стеллаж @rack.Number @rack.Name</title>
+                        <rect x="@rack.X" y="@rack.Y" width="@rack.Width" height="@rack.Height" rx="4"></rect>
+                        <text x="@(rack.X + rack.Width / 2)" y="@(rack.Y + rack.Height / 2 - (active && Model.HighlightShelfNumber != null ? 10 : 0))" class="rack-label">@rack.Number</text>
+                        @if (active && Model.HighlightShelfNumber != null)
+                        {
+                            <g>
+                                <text x="@(rack.X + rack.Width / 2)" y="@(rack.Y + rack.Height / 2 + 14)" class="rack-shelf">полка @Model.HighlightShelfNumber</text>
+                            </g>
+                        }
+                    </g>
+                </a>
+            }
+        </svg>
+    </div>
+</div>

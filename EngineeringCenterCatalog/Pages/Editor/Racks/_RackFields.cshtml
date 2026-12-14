@@ -1,0 +1,34 @@
+@model Rack
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="Number" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="Number" class="form-control" />
+        <span asp-validation-for="Number" class="text-danger"></span>
+    </div>
+    <div class="col-md-8">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="X" class="form-label"></label>
+        <input asp-for="X" class="form-control" />
+        <span asp-validation-for="X" class="text-danger"></span>
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="Y" class="form-label"></label>
+        <input asp-for="Y" class="form-control" />
+        <span asp-validation-for="Y" class="text-danger"></span>
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="Width" class="form-label"></label>
+        <input asp-for="Width" class="form-control" />
+        <span asp-validation-for="Width" class="text-danger"></span>
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="Height" class="form-label"></label>
+        <input asp-for="Height" class="form-control" />
+        <span asp-validation-for="Height" class="text-danger"></span>
+    </div>
+</div>

@@ -1,0 +1,22 @@
+@page
+@model EngineeringCenterCatalog.Pages.Editor.Rooms.CreateModel
+@{
+    ViewData["Title"] = "Новое помещение";
+}
+
+<h1 class="page-title">Новое помещение</h1>
+
+<div class="panel">
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <partial name="_RoomFields" for="Room" />
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a asp-page="./Index" class="btn btn-outline-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

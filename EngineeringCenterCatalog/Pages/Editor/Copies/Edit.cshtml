@@ -1,0 +1,42 @@
+@page "{id:int}"
+@model EngineeringCenterCatalog.Pages.Editor.Copies.EditModel
+@{
+    ViewData["Title"] = "Изменение экземпляра";
+}
+
+<h1 class="page-title">Изменение экземпляра</h1>
+<p class="text-muted">Издание: <a asp-page="/Editor/Publications/Details" asp-route-id="@Model.Copy.PublicationId">@Model.PublicationTitle</a></p>
+
+<div class="panel">
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Copy.InventoryNumber" class="form-label"></label> <span class="text-danger">*</span>
+                <input asp-for="Copy.InventoryNumber" class="form-control" />
+                <span asp-validation-for="Copy.InventoryNumber" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Copy.Status" class="form-label"></label>
+                <select asp-for="Copy.Status" asp-items="Model.StatusItems" class="form-select"></select>
+                <div class="form-text">При списании место хранения освобождается.</div>
+            </div>
+            <div class="col-12">
+                <label asp-for="Copy.ShelfId" class="form-label"></label>
+                <select asp-for="Copy.ShelfId" asp-items="Model.ShelfItems" class="form-select">
+                    <option value="">— не указано —</option>
+                </select>
+                <div class="form-text">Чтобы переместить экземпляр, выберите другую полку. Остальные экземпляры издания не изменятся.</div>
+                <span asp-validation-for="Copy.ShelfId" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a asp-page="/Editor/Publications/Details" asp-route-id="@Model.Copy.PublicationId" class="btn btn-outline-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

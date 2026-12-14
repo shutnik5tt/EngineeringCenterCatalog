@@ -1,0 +1,97 @@
+@page
+@model MapModel
+@{
+    ViewData["Title"] = "Схема хранения";
+}
+
+<h1 class="page-title">Схема хранения изданий</h1>
+
+@if (Model.Room == null)
+{
+    <div class="alert alert-info">Схема помещений пока недоступна.</div>
+}
+else
+{
+    <form method="get" class="filter-panel">
+        <label for="RoomId" class="form-label">Помещение</label>
+        <select id="RoomId" name="RoomId" class="form-select" onchange="this.form.submit()">
+            @foreach (var room in Model.Rooms)
+            {
+                <option value="@room.Id" selected="@(room.Id == Model.Room.Id)">@room.Name</option>
+            }
+        </select>
+    </form>
+
+    @if (!string.IsNullOrEmpty(Model.Room.Description))
+    {
+        <p class="text-muted">@Model.Room.Description</p>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="panel">
+                <partial name="_RoomMap" model="Model.Map" />
+                <p class="text-muted small mt-2 mb-0">Нажмите на стеллаж, чтобы увидеть список полок и изданий.</p>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="panel">
+                @if (Model.SelectedRack == null)
+                {
+                    <h2 class="h5">Стеллажи</h2>
+                    @if (!Model.Room.Racks.Any())
+                    {
+                        <p class="text-muted mb-0">В помещении пока нет стеллажей.</p>
+                    }
+                    else
+                    {
+                        <div class="list-group">
+                            @foreach (var rack in Model.Room.Racks.OrderBy(r => r.Number))
+                            {
+                                <a class="list-group-item list-group-item-action" asp-page="/Map" asp-route-roomId="@Model.Room.Id" asp-route-rackId="@rack.Id">
+                                    <strong>Стеллаж @rack.Number</strong>
+                                    @if (!string.IsNullOrEmpty(rack.Name))
+                                    {
+                                        <div class="small text-muted">@rack.Name</div>
+                                    }
+                                </a>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <h2 class="h5">Стеллаж @Model.SelectedRack.Number</h2>
+                    @if (!string.IsNullOrEmpty(Model.SelectedRack.Name))
+                    {
+                        <p class="text-muted">@Model.SelectedRack.Name</p>
+                    }
+                    @foreach (var shelf in Model.SelectedRack.Shelves.OrderBy(s => s.Number))
+                    {
+                        var copies = Model.RackCopies.Where(c => c.ShelfId == shelf.Id).ToList();
+                        <div class="mb-3">
+                            <h3 class="h6 mb-1">Полка @shelf.Number @(string.IsNullOrEmpty(shelf.Name) ? "" : "— " + shelf.Name)</h3>
+                            @if (!copies.Any())
+                            {
+                                <div class="small text-muted">Нет изданий, доступных в каталоге.</div>
+                            }
+                            else
+                            {
+                                <ul class="list-unstyled mb-0 small">
+                                    @foreach (var copy in copies)
+                                    {
+                                        <li>
+                                            <a asp-page="/Catalog/Details" asp-route-id="@copy.PublicationId" asp-route-copyId="@copy.Id">@copy.Publication?.Title</a>
+                                            <span class="text-muted">(инв. № @copy.InventoryNumber)</span>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    }
+                    <a asp-page="/Map" asp-route-roomId="@Model.Room.Id" class="btn btn-outline-secondary btn-sm">Ко всем стеллажам</a>
+                }
+            </div>
+        </div>
+    </div>
+}

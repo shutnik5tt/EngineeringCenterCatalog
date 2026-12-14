@@ -1,0 +1,54 @@
+@page
+@model EngineeringCenterCatalog.Pages.Editor.IndexModel
+@{
+    ViewData["Title"] = "Панель редактора";
+}
+
+<h1 class="page-title">Панель редактора</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-value">@Model.PublicationCount</div><div class="text-muted">записей</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-value">@Model.PublishedCount</div><div class="text-muted">опубликовано</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-value">@Model.CopyCount</div><div class="text-muted">экземпляров</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-value">@Model.ArchivedCount</div><div class="text-muted">в архиве</div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6 col-lg-4">
+        <div class="panel h-100">
+            <h2 class="h5">Издания</h2>
+            <p class="text-muted">Создание, изменение, публикация и архивирование карточек.</p>
+            <a asp-page="/Editor/Publications/Index" class="btn btn-primary btn-sm">Открыть</a>
+            <a asp-page="/Editor/Publications/Create" class="btn btn-outline-primary btn-sm">Добавить</a>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="panel h-100">
+            <h2 class="h5">Экземпляры</h2>
+            <p class="text-muted">Инвентарные номера, состояние и перемещение по полкам.</p>
+            <a asp-page="/Editor/Copies/Index" class="btn btn-primary btn-sm">Открыть</a>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="panel h-100">
+            <h2 class="h5">Помещения и стеллажи</h2>
+            <p class="text-muted">Схема помещений, стеллажи и полки.</p>
+            <a asp-page="/Editor/Rooms/Index" class="btn btn-primary btn-sm">Открыть</a>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="panel h-100">
+            <h2 class="h5">Справочники</h2>
+            <p class="text-muted">Виды документов и тематики.</p>
+            <a asp-page="/Editor/DocumentTypes/Index" class="btn btn-primary btn-sm">Виды документов</a>
+            <a asp-page="/Editor/Topics/Index" class="btn btn-outline-primary btn-sm">Тематики</a>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="panel h-100">
+            <h2 class="h5">Импорт из Excel</h2>
+            <p class="text-muted">Загрузка записей и экземпляров из файла XLSX.</p>
+            <a asp-page="/Editor/Import/Index" class="btn btn-primary btn-sm">Открыть</a>
+        </div>
+    </div>
+</div>

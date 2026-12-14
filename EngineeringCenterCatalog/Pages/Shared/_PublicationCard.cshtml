@@ -1,0 +1,42 @@
+@model Publication
+@{
+    var line = string.Join(", ", new[] { Model.Authors, Model.Year?.ToString() }.Where(s => !string.IsNullOrEmpty(s)));
+}
+
+<div class="card pub-card h-100">
+    <div class="card-body d-flex flex-column">
+        <div class="mb-2">
+            <span class="badge text-bg-primary">@Model.DocumentType?.Name</span>
+            @if (Model.HasPdf)
+            {
+                <span class="badge text-bg-danger">PDF</span>
+            }
+            @if (Model.Topic != null)
+            {
+                <span class="badge text-bg-light border">@Model.Topic.Name</span>
+            }
+        </div>
+        <h5 class="card-title">
+            <a asp-page="/Catalog/Details" asp-route-id="@Model.Id" class="stretched-link text-decoration-none">@Model.Title</a>
+        </h5>
+        <p class="text-muted mb-2">@line</p>
+        @if (!string.IsNullOrEmpty(Model.Annotation))
+        {
+            <p class="card-text small line-clamp">@Model.Annotation</p>
+        }
+        <div class="mt-auto pt-2">
+            @if (Model.AvailableCopies > 0)
+            {
+                <span class="badge text-bg-success">В фонде: @Model.AvailableCopies экз.</span>
+            }
+            else if (Model.HasPhysicalCopies)
+            {
+                <span class="badge text-bg-warning">Временно недоступно</span>
+            }
+            else
+            {
+                <span class="badge text-bg-secondary">Только библиографическая запись</span>
+            }
+        </div>
+    </div>
+</div>

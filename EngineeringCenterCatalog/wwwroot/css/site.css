@@ -1,0 +1,243 @@
+:root {
+  --brand: #1f3a5f;
+  --brand-dark: #152a47;
+  --accent: #e8590c;
+  --page-bg: #f3f5f9;
+}
+
+html {
+  font-size: 15px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+  background-color: var(--page-bg);
+  color: #212529;
+}
+
+a {
+  color: var(--brand);
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus, .form-select:focus {
+  box-shadow: 0 0 0 0.15rem rgba(31, 58, 95, 0.25);
+}
+
+.site-navbar {
+  background: linear-gradient(90deg, var(--brand-dark), var(--brand));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin-right: 0.6rem;
+  border-radius: 0.5rem;
+  background-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.site-footer {
+  padding: 1rem 0;
+  background-color: #fff;
+  border-top: 1px solid #dde2ea;
+  color: #6c757d;
+  font-size: 0.85rem;
+}
+
+.hero {
+  padding: 3rem 1.5rem;
+  margin-bottom: 2rem;
+  border-radius: 1rem;
+  background: linear-gradient(120deg, var(--brand-dark), var(--brand) 60%, #2f5d94);
+  color: #fff;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: calc(1.5rem + 1.2vw);
+  font-weight: 700;
+}
+
+.hero .lead {
+  max-width: 44rem;
+  margin: 0.75rem auto 1.75rem;
+  opacity: 0.9;
+}
+
+.hero-search {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.btn-accent {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn-accent:hover {
+  background-color: #cf4f0a;
+  border-color: #cf4f0a;
+  color: #fff;
+}
+
+.stat-card {
+  border: 0;
+  border-radius: 0.8rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  text-align: center;
+  padding: 1.1rem;
+  background-color: #fff;
+}
+
+.stat-card .stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--brand);
+  line-height: 1.1;
+}
+
+.pub-card {
+  border: 0;
+  border-radius: 0.8rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pub-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.line-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.panel {
+  background-color: #fff;
+  border-radius: 0.8rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  padding: 1.25rem;
+}
+
+.filter-panel {
+  background-color: #fff;
+  border-radius: 0.8rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.page-title {
+  font-weight: 700;
+  color: var(--brand-dark);
+  margin-bottom: 1.25rem;
+}
+
+.bibliography-box {
+  background-color: #f1f4f9;
+  border-left: 4px solid var(--brand);
+  border-radius: 0.4rem;
+  padding: 0.85rem 1rem;
+}
+
+.copy-item.copy-selected {
+  background-color: #fff6db;
+  border-left: 4px solid var(--accent);
+}
+
+.map-scroll {
+  overflow-x: auto;
+}
+
+.room-map {
+  min-width: 460px;
+}
+
+.room-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background-color: #fff;
+  border: 1px solid #ced4da;
+  border-radius: 0.5rem;
+}
+
+.room-map .room-outline {
+  fill: #fafbfd;
+  stroke: #8d99ae;
+  stroke-width: 3;
+}
+
+.room-map .rack rect {
+  fill: #dce6f5;
+  stroke: #4a6fa5;
+  stroke-width: 2;
+}
+
+.room-map a:hover .rack rect {
+  fill: #c3d5ee;
+}
+
+.room-map .rack-active rect {
+  fill: #ffd43b;
+  stroke: #d9480f;
+  stroke-width: 4;
+}
+
+.room-map .rack-label {
+  font-size: 18px;
+  font-weight: 700;
+  fill: #1b2a41;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.room-map .rack-shelf {
+  font-size: 14px;
+  font-weight: 600;
+  fill: #a5290a;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.demo-note {
+  margin-bottom: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.4rem;
+  background-color: #fff3bf;
+  color: #7a5c00;
+  font-size: 0.85rem;
+}
+
+.import-row-error td {
+  background-color: #fdecea;
+}
+
+.import-row-skip td {
+  background-color: #fff8e1;
+}
+
+.table > :not(caption) > * > * {
+  vertical-align: middle;
+}
+
+.inline-form .form-control {
+  min-width: 6rem;
+}

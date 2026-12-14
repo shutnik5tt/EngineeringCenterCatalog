@@ -1,0 +1,58 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Главная";
+}
+
+<section class="hero">
+    <h1>Научно-технический фонд Инженерного центра</h1>
+    <p class="lead">Каталог научных трудов сотрудников и профильной литературы с интерактивной схемой хранения изданий.</p>
+    <form method="get" asp-page="/Catalog/Index" class="hero-search">
+        <div class="input-group input-group-lg">
+            <input type="text" name="SearchString" class="form-control" placeholder="Название, автор, ключевое слово, ISBN или DOI" aria-label="Поиск" />
+            <button type="submit" class="btn btn-accent">Найти</button>
+        </div>
+    </form>
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="stat-card">
+            <div class="stat-value">@Model.PublicationCount</div>
+            <div class="text-muted">записей в каталоге</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="stat-card">
+            <div class="stat-value">@Model.CopyCount</div>
+            <div class="text-muted">экземпляров в фонде</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="stat-card">
+            <div class="stat-value">@Model.RoomCount</div>
+            <div class="text-muted">помещений на схеме</div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Последние добавленные записи</h2>
+    <a asp-page="/Catalog/Index" class="btn btn-outline-primary btn-sm">Весь каталог</a>
+</div>
+
+@if (!Model.Latest.Any())
+{
+    <div class="alert alert-info">В каталоге пока нет опубликованных записей.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var item in Model.Latest)
+        {
+            <div class="col-12 col-md-6 col-lg-3">
+                <partial name="_PublicationCard" model="item" />
+            </div>
+        }
+    </div>
+}

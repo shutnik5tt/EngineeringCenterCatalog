@@ -1,0 +1,121 @@
+@page
+@model EngineeringCenterCatalog.Pages.Editor.Import.IndexModel
+@using EngineeringCenterCatalog.Services
+@{
+    ViewData["Title"] = "Импорт из Excel";
+}
+
+<h1 class="page-title">Импорт из Excel</h1>
+
+@if (Model.Report == null)
+{
+    <div class="panel mb-4">
+        <h2 class="h5">Как работает импорт</h2>
+        <ol class="mb-0">
+            <li><strong>Загрузка.</strong> Скачайте шаблон, заполните его и загрузите файл. Ничего не сохраняется.</li>
+            <li><strong>Проверка.</strong> Вы увидите таблицу: какие строки будут добавлены, какие изменят существующие записи, а какие содержат ошибки и будут пропущены.</li>
+            <li><strong>Подтверждение.</strong> После нажатия «Выполнить импорт» в базу попадают только корректные строки.</li>
+        </ol>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="panel">
+                <h2 class="h5">Загрузка файла</h2>
+                <form method="post" asp-page-handler="Preview" enctype="multipart/form-data">
+                    <div asp-validation-summary="All" class="text-danger"></div>
+                    <div class="mb-3">
+                        <label for="upload" class="form-label">Файл XLSX (до 5 МБ)</label>
+                        <input type="file" id="upload" name="Upload" class="form-control" accept=".xlsx" />
+                    </div>
+                    <button type="submit" class="btn btn-primary">Проверить файл</button>
+                </form>
+                <p class="text-muted small mt-3 mb-0">
+                    Сначала будет выполнена проверка без сохранения. Данные запишутся в базу только после вашего подтверждения.
+                </p>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="panel">
+                <h2 class="h5">Шаблон и правила</h2>
+                <a asp-page-handler="Template" class="btn btn-outline-primary mb-3">Скачать шаблон XLSX</a>
+                <ul class="small text-muted mb-0">
+                    <li>Обязательные столбцы: «Ключ записи», «Название», «Вид документа».</li>
+                    <li>Строки с одинаковым ключом относятся к одному изданию (несколько экземпляров).</li>
+                    <li>Новые записи импортируются скрытыми, публикацию включает редактор.</li>
+                    <li>Существующие записи (по ключу) обновляются только после подтверждения.</li>
+                    <li>Повторная загрузка того же файла не создаёт дубликатов.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+}
+else if (Model.Report.FileError != null)
+{
+    <div class="alert alert-danger">@Model.Report.FileError</div>
+    <a asp-page="./Index" class="btn btn-primary">Загрузить другой файл</a>
+}
+else if (Model.IsResult)
+{
+    <div class="alert alert-success">Импорт завершён.</div>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-value">@Model.Report.Added</div><div class="text-muted">добавлено</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-value">@Model.Report.Updated</div><div class="text-muted">обновлено</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-value">@Model.Report.Rejected</div><div class="text-muted">отклонено</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-value">@Model.Report.Unchanged</div><div class="text-muted">без изменений</div></div></div>
+    </div>
+    @if (Model.Report.Skipped > 0)
+    {
+        <div class="alert alert-warning">Не обновлено без подтверждения: @Model.Report.Skipped. Загрузите файл ещё раз и подтвердите обновление.</div>
+    }
+    <h2 class="h5">Итог по строкам</h2>
+    <partial name="_ImportRows" model="Model.Report" />
+    <div class="mb-3"></div>
+    <a asp-page="/Editor/Publications/Index" class="btn btn-primary">К списку изданий</a>
+    <a asp-page="./Index" class="btn btn-outline-secondary">Новый импорт</a>
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-value">@Model.Report.Added</div><div class="text-muted">будет добавлено</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-value">@Model.Report.Updated</div><div class="text-muted">будет обновлено</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-value">@Model.Report.Rejected</div><div class="text-muted">с ошибками</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-value">@Model.Report.Unchanged</div><div class="text-muted">без изменений</div></div></div>
+    </div>
+
+    <h2 class="h5">Результат проверки (шаг 2 из 3)</h2>
+    <div class="mb-3 small">
+        <span class="badge text-bg-success">Будет добавлено</span> новая запись или новый экземпляр &nbsp;
+        <span class="badge text-bg-warning">Нужно подтверждение</span> изменит уже существующие данные &nbsp;
+        <span class="badge text-bg-secondary">Без изменений</span> &nbsp;
+        <span class="badge text-bg-danger">Пропущена (ошибка)</span> строка не будет импортирована
+    </div>
+
+    <partial name="_ImportRows" model="Model.Report" />
+
+    <div class="panel mt-4">
+        @if (Model.Report.Correct == 0)
+        {
+            <div class="alert alert-warning mb-3">Нет корректных строк для импорта. Исправьте файл и загрузите его снова.</div>
+            <a asp-page="./Index" class="btn btn-primary">Загрузить другой файл</a>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="Confirm">
+                <input type="hidden" name="token" value="@Model.Token" />
+                @if (Model.Report.RequireConfirmation > 0)
+                {
+                    <div class="form-check mb-3">
+                        <input type="checkbox" class="form-check-input" id="allowUpdates" name="allowUpdates" value="true" />
+                        <label class="form-check-label" for="allowUpdates">
+                            Подтверждаю изменение существующих данных (строк: @Model.Report.RequireConfirmation)
+                        </label>
+                    </div>
+                }
+                <p class="text-muted">Будут сохранены корректные строки (@Model.Report.Correct), строки с ошибками будут пропущены.</p>
+                <button type="submit" class="btn btn-primary">Выполнить импорт</button>
+                <a asp-page="./Index" class="btn btn-outline-secondary">Отмена</a>
+            </form>
+        }
+    </div>
+}
